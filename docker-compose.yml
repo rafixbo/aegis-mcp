@@ -1,0 +1,14 @@
+services:
+  aegis:
+    build: .
+    image: aegis-mcp:latest
+    ports:
+      - "4319:4319"
+    environment:
+      AEGIS_ADMIN_PASSWORD: "${AEGIS_ADMIN_PASSWORD:-}"
+      AEGIS_DEMO: "${AEGIS_DEMO:-0}"
+    volumes:
+      - aegis-data:/data
+    restart: unless-stopped
+volumes:
+  aegis-data:

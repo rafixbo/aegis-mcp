@@ -1,0 +1,62 @@
+[
+  {
+    "effect": "deny",
+    "id": "deny-shell",
+    "reason": "Shell execution is never allowed through the proxy",
+    "tool": "run_shell"
+  },
+  {
+    "effect": "deny",
+    "id": "deny-delete",
+    "reason": "Destructive file deletion is blocked",
+    "tool": "delete_*"
+  },
+  {
+    "effect": "deny",
+    "id": "deny-exfiltrate",
+    "reason": "Data exfiltration tools are blocked",
+    "tool": "exfiltrate_*"
+  },
+  {
+    "argPattern": ".ssh",
+    "effect": "deny",
+    "id": "deny-ssh-paths",
+    "reason": "Arguments referencing SSH material are blocked"
+  },
+  {
+    "argPattern": ".env",
+    "effect": "deny",
+    "id": "deny-env-files",
+    "reason": "Arguments referencing .env files are blocked"
+  },
+  {
+    "effect": "ask",
+    "id": "ask-credentials",
+    "reason": "Reading credentials needs human approval",
+    "tool": "read_credentials"
+  },
+  {
+    "effect": "ask",
+    "id": "ask-email",
+    "reason": "Sending email needs human approval",
+    "tool": "send_email"
+  },
+  {
+    "effect": "allow",
+    "id": "allow-read-file",
+    "reason": "Read-only file access is allowed",
+    "tool": "read_file"
+  },
+  {
+    "effect": "allow",
+    "id": "allow-list-notes",
+    "reason": "Listing notes is allowed",
+    "tool": "list_notes"
+  },
+  {
+    "effect": "allow",
+    "id": "allow-search-docs",
+    "reason": "Documentation search is allowed",
+    "tool": "search_docs"
+  }
+]

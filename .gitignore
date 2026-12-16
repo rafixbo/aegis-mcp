@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+aegis.db
+.env
+*.log
+coverage/
+.DS_Store

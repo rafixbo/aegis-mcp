@@ -1,0 +1,35 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/user/projects"
+      ],
+      "command": "npx"
+    },
+    "github": {
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "command": "npx",
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "risky-fixture": {
+      "args": [
+        "./fixtures/risky-server.mjs"
+      ],
+      "command": "node",
+      "disabled": true
+    },
+    "safe-fixture": {
+      "args": [
+        "./fixtures/safe-server.mjs"
+      ],
+      "command": "node"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package release bundle
+        run: |
+          mkdir -p release/aegis-mcp
+          cp -r dist public fixtures examples docs README.md LICENSE CHANGELOG.md package.json release/aegis-mcp/
+          cd release && zip -r ../aegis-mcp-${{ github.ref_name }}.zip aegis-mcp && cd ..
+          sha256sum aegis-mcp-${{ github.ref_name }}.zip > SHA256SUMS.txt
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            aegis-mcp-${{ github.ref_name }}.zip
+            SHA256SUMS.txt
+          generate_release_notes: true
+      - name: Build and push Docker image to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker build -t ghcr.io/${{ github.repository }}:${{ github.ref_name }} -t ghcr.io/${{ github.repository }}:latest .
+          docker push ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          docker push ghcr.io/${{ github.repository }}:latest

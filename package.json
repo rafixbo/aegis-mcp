@@ -1,0 +1,54 @@
+{
+    "author": "rafixbo",
+    "bin": {
+        "aegis": "dist/cli.js"
+    },
+    "description": "Local security gateway, auditor, and approval firewall for MCP servers. Pin tools, detect rug pulls, enforce policy, approve destructive calls, and keep a tamper-evident audit trail.",
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.7.0"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "files": [
+        "dist",
+        "public",
+        "fixtures",
+        "examples",
+        "docs",
+        "README.md",
+        "LICENSE"
+    ],
+    "homepage": "https://github.com/rafixbo/aegis-mcp",
+    "keywords": [
+        "mcp",
+        "model-context-protocol",
+        "ai-agents",
+        "security",
+        "firewall",
+        "audit",
+        "self-hosted",
+        "policy",
+        "approval"
+    ],
+    "license": "MIT",
+    "main": "dist/index.js",
+    "name": "aegis-mcp",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/rafixbo/aegis-mcp.git"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "demo": "node dist/cli.js demo",
+        "dev": "tsc -p tsconfig.json --watch",
+        "lint": "node scripts/lint.mjs",
+        "start": "node dist/cli.js serve",
+        "test": "npm run build && node --test tests/*.test.mjs",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "type": "module",
+    "types": "dist/index.d.ts",
+    "version": "1.0.0"
+}

@@ -1,0 +1,1 @@
+{"mcpServers":{"risky-fixture":{"args":["fixtures/risky-server.mjs"],"command":"node"},"rugpull-fixture":{"args":["fixtures/risky-server-v2.mjs"],"command":"node"},"safe-fixture":{"args":["fixtures/safe-server.mjs"],"command":"node"}}}

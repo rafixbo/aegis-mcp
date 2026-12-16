@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "docs-remote": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp"
+    },
+    "risky-fixture": {
+      "args": [
+        "./fixtures/risky-server.mjs"
+      ],
+      "command": "node"
+    },
+    "safe-fixture": {
+      "args": [
+        "./fixtures/safe-server.mjs"
+      ],
+      "command": "node"
+    }
+  }
+}
