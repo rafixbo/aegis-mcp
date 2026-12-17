@@ -1,5 +1,7 @@
 # Aegis MCP
 
+![Aegis MCP banner](assets/banner.svg)
+
 **The local security gateway, auditor, and approval firewall for MCP servers.**
 
 AI agents can now call tools through the Model Context Protocol (MCP): read files, run shell commands, query databases, send email, open pull requests. Most people install MCP servers by pasting a JSON snippet — and from that moment, every tool that server exposes has silent, permanent, unreviewed power. Tool descriptions can hide instructions ("tool poisoning"). A server you approved last week can change its tools today ("rug pull"). A destructive call looks exactly like a harmless one until it runs.
@@ -17,6 +19,8 @@ Aegis MCP is the control layer between your agent and its tools:
 Zero runtime dependencies. One Node.js process. Your data stays in a local SQLite file.
 
 > Heuristics are warnings, not proof. Aegis is a control layer, not a sandbox: an MCP server still runs with your OS privileges. Run untrusted servers in a container or VM. See [SECURITY.md](SECURITY.md).
+
+**Live demo:** https://rafixbo.github.io/aegis-mcp/ (in-browser simulated dashboard - decide an approval, scan the risky sample, check a pin; no server needed)
 
 ## Quick start
 

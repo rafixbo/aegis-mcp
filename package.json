@@ -18,7 +18,8 @@
         "examples",
         "docs",
         "README.md",
-        "LICENSE"
+        "LICENSE",
+        "assets"
     ],
     "homepage": "https://github.com/rafixbo/aegis-mcp",
     "keywords": [
@@ -46,7 +47,8 @@
         "lint": "node scripts/lint.mjs",
         "start": "node dist/cli.js serve",
         "test": "npm run build && node --test tests/*.test.mjs",
-        "typecheck": "tsc -p tsconfig.json --noEmit"
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "sync-demo": "node scripts/sync-demo.mjs"
     },
     "type": "module",
     "types": "dist/index.d.ts",

@@ -25,6 +25,16 @@ function walk(dir) {
 for (const root of roots) {
   try { walk(root); } catch { /* module not built yet */ }
 }
+// The GitHub Pages demo in docs/ must stay identical to public/.
+for (const file of ["index.html", "app.js", "styles.css", "demo-api.js"]) {
+  try {
+    if (readFileSync(`public/${file}`, "utf8") !== readFileSync(`docs/${file}`, "utf8")) {
+      problems.push(`docs/${file} is out of sync with public/${file} - run npm run sync-demo`);
+    }
+  } catch {
+    problems.push(`docs/${file} is missing - run npm run sync-demo`);
+  }
+}
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);

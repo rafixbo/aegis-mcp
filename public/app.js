@@ -74,6 +74,9 @@ function setBusy(btn, busy, label) {
 
 /* ---------- API ---------- */
 async function api(path, options = {}) {
+  // Static GitHub Pages demo: no server behind /api/*, use the
+  // in-browser demo shim (demo-api.js). Never active on localhost.
+  if (globalThis.AegisDemo?.enabled()) return globalThis.AegisDemo.handle(path, options);
   const headers = { ...(options.headers || {}) };
   const key = $("#admin-key").value.trim();
   if (key) headers["x-aegis-key"] = key;
@@ -127,7 +130,9 @@ async function loadHealth() {
   try {
     const h = await get("/api/health");
     dot.className = "dot ok";
-    text.textContent = `API healthy${h?.version ? ` · v${h.version}` : ""}${h?.uptime != null ? ` · up ${Math.round(h.uptime)}s` : ""}`;
+    text.textContent = h?.demo
+      ? "Static demo - in-browser data"
+      : `API healthy${h?.version ? ` · v${h.version}` : ""}${h?.uptime != null ? ` · up ${Math.round(h.uptime)}s` : ""}`;
   } catch {
     dot.className = "dot bad";
     text.textContent = "API unreachable";
@@ -530,10 +535,17 @@ $$("[data-report]").forEach((btn) => btn.addEventListener("click", async () => {
     const headers = {};
     const key = $("#admin-key").value.trim();
     if (key) headers["x-aegis-key"] = key;
-    const res = await fetch(`/api/report?format=${encodeURIComponent(format)}`, { headers });
-    if (!res.ok) throw new Error(`Report failed (${res.status})`);
-    const blob = await res.blob();
-    const ext = format === "csv" ? "csv" : format === "sarif" ? "sarif.json" : "json";
+    let blob, ext;
+    if (globalThis.AegisDemo?.enabled()) {
+      const demoReport = globalThis.AegisDemo.report(format);
+      blob = new Blob([demoReport.text], { type: demoReport.type });
+      ext = demoReport.ext;
+    } else {
+      const res = await fetch(`/api/report?format=${encodeURIComponent(format)}`, { headers });
+      if (!res.ok) throw new Error(`Report failed (${res.status})`);
+      blob = await res.blob();
+      ext = format === "csv" ? "csv" : format === "sarif" ? "sarif.json" : "json";
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = `aegis-report.${ext}`;

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis MCP — Security Gateway &amp; Auditor</title>
+<meta name="description" content="Local security gateway, auditor, and approval firewall for MCP servers. Pin tool definitions, detect rug pulls and tool poisoning, enforce policy, and keep a hash-chained audit trail.">
+<meta property="og:title" content="Aegis MCP - Security Gateway and Auditor">
+<meta property="og:description" content="Local security gateway, auditor, and approval firewall for MCP servers. Pin tools, detect rug pulls, enforce policy, approve destructive calls.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rafixbo.github.io/aegis-mcp/">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2338bdf8' d='M16 2l11 4v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6z'/%3E%3Cpath fill='%230b1220' d='M16 7l6 2.2V15c0 4.2-2.6 7.5-6 9.2C12.6 22.5 10 19.2 10 15V9.2z'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2l11 4v9c0 7-4.6 12.4-11 15C9.6 27.4 5 22 5 15V6z"/><path class="brand-inner" d="M16 7l6 2.2V15c0 4.2-2.6 7.5-6 9.2C12.6 22.5 10 19.2 10 15V9.2z"/></svg>
+      <div><strong>Aegis MCP</strong><span>Security gateway</span></div>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-item active" data-screen="overview"><span class="nav-icon">◈</span>Overview</button>
+      <button class="nav-item" data-screen="servers"><span class="nav-icon">▦</span>Servers <span class="nav-count" id="nav-servers"></span></button>
+      <button class="nav-item" data-screen="scan"><span class="nav-icon">◎</span>Scan &amp; Risk</button>
+      <button class="nav-item" data-screen="policies"><span class="nav-icon">⛨</span>Policies <span class="nav-count" id="nav-policies"></span></button>
+      <button class="nav-item" data-screen="approvals"><span class="nav-icon">✓</span>Approvals <span class="nav-count warn" id="nav-approvals"></span></button>
+      <button class="nav-item" data-screen="audit"><span class="nav-icon">☰</span>Audit</button>
+      <button class="nav-item" data-screen="reports"><span class="nav-icon">⇩</span>Reports</button>
+      <button class="nav-item" data-screen="help"><span class="nav-icon">?</span>Help</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="health"><span class="dot" id="health-dot"></span><span id="health-text">Checking API…</span></div>
+      <p class="muted small">Local-first. No telemetry.<br>Heuristics are warnings, not proof.</p>
+      <button class="btn btn-ghost btn-block" id="seed-btn-side">Seed demo data</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="btn btn-ghost menu-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+      <div>
+        <h1 id="screen-title">Overview</h1>
+        <p class="muted" id="screen-subtitle">Pin tools, catch rug pulls, approve risky calls.</p>
+      </div>
+      <div class="top-actions">
+        <label class="key-field" title="Only needed when the server was started with an admin password">
+          <span>Admin key</span>
+          <input type="password" id="admin-key" placeholder="optional" autocomplete="off">
+        </label>
+        <button class="btn" id="refresh-btn">Refresh</button>
+        <button class="btn btn-primary" id="seed-btn">Seed demo data</button>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="screen active" id="screen-overview">
+      <div class="hero card">
+        <div>
+          <p class="eyebrow">Model Context Protocol · local firewall</p>
+          <h2>Know exactly what your MCP tools can do — before your agent calls them.</h2>
+          <p class="muted">Aegis pins tool definitions, flags tool poisoning and rug pulls, scores every tool 0–100, enforces allow / deny / ask policy in a stdio proxy, queues risky calls for human approval, redacts secrets, and records everything in a hash-chained audit log.</p>
+          <div class="row wrap">
+            <button class="btn btn-primary" data-goto="scan">Scan a config</button>
+            <button class="btn" data-goto="approvals">Review approvals</button>
+            <button class="btn btn-ghost" data-goto="help">How it works</button>
+          </div>
+        </div>
+        <div class="hero-shield" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><path class="shield-outer" d="M60 6l42 15v34c0 27-17.6 47.6-42 57C35.6 102.6 18 82 18 55V21z"/><path class="shield-inner" d="M60 20l29 10.4V55c0 19-12 33.6-29 40.6C43 88.6 31 74 31 55V30.4z"/><path class="shield-check" d="M45 60l10 10 20-22" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="grid stats" id="stat-grid"></div>
+
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head"><h3>Activity</h3><span class="muted small">Stored records by type</span></div>
+          <div id="chart-bars" class="chart"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>Risk mix</h3><span class="muted small">From overview risk summary</span></div>
+          <div id="chart-donut" class="chart donut-wrap"></div>
+        </article>
+      </div>
+
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head"><h3>Pending approvals</h3><button class="btn btn-small btn-ghost" data-goto="approvals">Open queue</button></div>
+          <div id="overview-approvals"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>Recent audit</h3><button class="btn btn-small btn-ghost" data-goto="audit">Open audit</button></div>
+          <div id="overview-audit"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SERVERS -->
+    <section class="screen" id="screen-servers">
+      <div class="grid two-wide">
+        <article class="card">
+          <div class="card-head"><h3>Registered MCP servers</h3><button class="btn btn-small" id="servers-refresh">Refresh</button></div>
+          <div id="servers-table"></div>
+        </article>
+        <article class="card">
+          <h3>Add a server</h3>
+          <p class="muted small">Register a stdio or HTTP MCP server so it appears in scans, policies, and reports. Environment values are stored locally — never paste real secrets you do not want on this machine.</p>
+          <form id="server-form" class="form">
+            <label>Name<input name="name" required placeholder="filesystem"></label>
+            <label>Transport
+              <select name="transport"><option value="stdio">stdio</option><option value="http">http</option><option value="sse">sse</option><option value="unknown">unknown</option></select>
+            </label>
+            <label>Command<input name="command" placeholder="npx"></label>
+            <label>Arguments (space separated)<input name="args" placeholder="-y @modelcontextprotocol/server-filesystem /data"></label>
+            <label>URL (http/sse)<input name="url" placeholder="http://127.0.0.1:8080/mcp"></label>
+            <label>Source<input name="source" placeholder="manual"></label>
+            <label class="check"><input type="checkbox" name="enabled" checked> Enabled</label>
+            <button class="btn btn-primary" type="submit">Add server</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <!-- SCAN & RISK -->
+    <section class="screen" id="screen-scan">
+      <div class="grid two">
+        <article class="card">
+          <h3>Scan an MCP config</h3>
+          <p class="muted small">Paste a Claude Code, Cursor, VS Code, or generic <code>mcpServers</code> config. Aegis parses every server and flags suspicious names, commands, and descriptions.</p>
+          <form id="scan-form" class="form">
+            <label>Source label<input name="source" value="dashboard-paste"></label>
+            <label>Config JSON<textarea name="configText" rows="12" spellcheck="false" placeholder='{"mcpServers":{"filesystem":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem","/data"]}}}'></textarea></label>
+            <div class="row wrap">
+              <button class="btn btn-primary" type="submit">Scan config</button>
+              <button class="btn btn-ghost" type="button" id="scan-sample">Load risky sample</button>
+            </div>
+          </form>
+          <div id="scan-result" class="result"></div>
+        </article>
+
+        <article class="card">
+          <h3>Score tools &amp; check a pin</h3>
+          <p class="muted small">Paste a tool list (JSON array). Each tool gets a 0–100 risk score with findings. Then pin the list, or check a new list against a stored pin to detect a rug pull.</p>
+          <form id="score-form" class="form">
+            <label>Server name<input name="server" value="demo-server"></label>
+            <label>Tools JSON<textarea name="tools" rows="10" spellcheck="false" placeholder='[{"name":"read_file","description":"Read a file"},{"name":"run_shell","description":"Run any shell command"}]'></textarea></label>
+            <div class="row wrap">
+              <button class="btn btn-primary" type="submit">Score tools</button>
+              <button class="btn" type="button" id="pin-btn">Pin these tools</button>
+              <button class="btn" type="button" id="pin-check-btn">Check against pin</button>
+              <button class="btn btn-ghost" type="button" id="score-sample">Load sample tools</button>
+            </div>
+          </form>
+          <div id="score-result" class="result"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>How to read a score</h3>
+        <div class="legend">
+          <span><i class="badge sev-info">info</i> read-only / benign</span>
+          <span><i class="badge sev-low">low</i> limited surface</span>
+          <span><i class="badge sev-medium">medium</i> writes or network</span>
+          <span><i class="badge sev-high">high</i> shell, credentials, destructive</span>
+          <span><i class="badge sev-critical">critical</i> multiple dangerous capabilities</span>
+        </div>
+        <p class="muted small">Scores are deterministic heuristics over names, descriptions, schemas, and annotations. A high score means “review and gate this”, not “this tool is malicious”. A low score is not a safety guarantee.</p>
+      </article>
+    </section>
+
+    <!-- POLICIES -->
+    <section class="screen" id="screen-policies">
+      <div class="grid two-wide">
+        <article class="card">
+          <div class="card-head"><h3>Policy rules</h3><button class="btn btn-small" id="policies-refresh">Refresh</button></div>
+          <p class="muted small">Precedence among matching rules: <strong>deny &gt; ask &gt; allow</strong>. With no match, high-risk calls (score ≥ 70) ask for approval and the rest are allowed. Server/tool support <code>*</code> globs.</p>
+          <div id="policies-table"></div>
+        </article>
+        <div class="stack">
+          <article class="card">
+            <h3>Create a rule</h3>
+            <form id="policy-form" class="form">
+              <label>Rule ID<input name="id" placeholder="deny-shell"></label>
+              <label>Effect
+                <select name="effect"><option value="deny">deny</option><option value="ask">ask</option><option value="allow">allow</option></select>
+              </label>
+              <label>Server glob<input name="server" placeholder="*"></label>
+              <label>Tool glob<input name="tool" placeholder="run_*"></label>
+              <label>Path pattern<input name="pathPattern" placeholder="/etc/ or ~/.ssh"></label>
+              <label>Domain<input name="domain" placeholder="example.com"></label>
+              <label>Argument pattern<input name="argPattern" placeholder="rm -rf"></label>
+              <label>Reason<input name="reason" placeholder="Shell access needs a human"></label>
+              <label class="check"><input type="checkbox" name="enabled" checked> Enabled</label>
+              <button class="btn btn-primary" type="submit">Create rule</button>
+            </form>
+          </article>
+          <article class="card">
+            <h3>Test a decision</h3>
+            <form id="evaluate-form" class="form">
+              <label>Server<input name="server" value="demo-server"></label>
+              <label>Tool<input name="tool" value="run_shell"></label>
+              <label>Risk score<input name="riskScore" type="number" min="0" max="100" value="85"></label>
+              <label>Arguments JSON<textarea name="args" rows="3" spellcheck="false">{"command":"ls"}</textarea></label>
+              <button class="btn" type="submit">Evaluate</button>
+            </form>
+            <div id="evaluate-result" class="result"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPROVALS -->
+    <section class="screen" id="screen-approvals">
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Approval queue</h3><p class="muted small">Risky tool calls wait here. Approving or denying is recorded in the audit chain. Arguments are redacted before storage.</p></div>
+          <div class="row">
+            <select id="approval-filter" aria-label="Filter approvals by state">
+              <option value="">All states</option><option value="pending" selected>Pending</option>
+              <option value="approved">Approved</option><option value="denied">Denied</option><option value="expired">Expired</option>
+            </select>
+            <button class="btn btn-small" id="approvals-refresh">Refresh</button>
+          </div>
+        </div>
+        <div id="approvals-list"></div>
+      </article>
+    </section>
+
+    <!-- AUDIT -->
+    <section class="screen" id="screen-audit">
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Hash-chained audit log</h3><p class="muted small">Every event links to the previous hash. Verify recomputes the whole chain — any edited or deleted event breaks it.</p></div>
+          <div class="row wrap">
+            <label class="inline">Limit <input id="audit-limit" type="number" min="1" max="1000" value="100"></label>
+            <button class="btn btn-small" id="audit-refresh">Refresh</button>
+            <button class="btn btn-small btn-primary" id="audit-verify">Verify chain</button>
+          </div>
+        </div>
+        <div id="audit-verify-result" class="result"></div>
+        <div id="audit-table"></div>
+      </article>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="screen" id="screen-reports">
+      <div class="grid three">
+        <article class="card report-card">
+          <h3>JSON report</h3>
+          <p class="muted">Full snapshot: servers, policies, approvals, audit, scans, and stats. Best for archiving and diffing over time.</p>
+          <button class="btn btn-primary" data-report="json">Download JSON</button>
+        </article>
+        <article class="card report-card">
+          <h3>SARIF report</h3>
+          <p class="muted">SARIF 2.1.0 for GitHub code scanning and other SARIF viewers. Findings become code-scanning alerts.</p>
+          <button class="btn btn-primary" data-report="sarif">Download SARIF</button>
+        </article>
+        <article class="card report-card">
+          <h3>CSV audit</h3>
+          <p class="muted">The audit trail as CSV for spreadsheets and incident review. Fields are escaped and secrets redacted.</p>
+          <button class="btn btn-primary" data-report="csv">Download CSV</button>
+        </article>
+      </div>
+      <article class="card">
+        <h3>Before you share a report</h3>
+        <ul class="checklist">
+          <li>Reports are generated from your local store and can include server commands, paths, and tool names.</li>
+          <li>Secrets in arguments and audit detail are redacted before storage, but review the file anyway.</li>
+          <li>Verify the audit chain first if the report will be used as evidence.</li>
+          <li>Keep the JSON report with the matching pin fingerprints so a later rug pull is provable.</li>
+        </ul>
+        <div id="report-result" class="result"></div>
+      </article>
+    </section>
+
+    <!-- HELP -->
+    <section class="screen" id="screen-help">
+      <div class="grid two">
+        <article class="card">
+          <h3>Quick start</h3>
+          <ol class="steps">
+            <li><strong>Seed demo data</strong> (top right) to see servers, policies, approvals, and audit events immediately.</li>
+            <li><strong>Scan &amp; Risk:</strong> paste your real MCP config and read every finding before trusting a server.</li>
+            <li><strong>Pin</strong> the tool list you reviewed. Later, “Check against pin” reveals added, removed, or changed tools.</li>
+            <li><strong>Policies:</strong> deny shell/credential tools outright, ask on writes and network sends, allow read-only tools.</li>
+            <li><strong>Approvals:</strong> decide queued calls. <strong>Audit:</strong> verify the chain. <strong>Reports:</strong> export JSON, SARIF, or CSV.</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h3>Threats Aegis is built for</h3>
+          <ul class="checklist">
+            <li><strong>Tool poisoning:</strong> hidden instructions inside a tool description that steer the model.</li>
+            <li><strong>Rug pulls:</strong> a trusted server silently changing its tools after you approved them.</li>
+            <li><strong>Over-privileged tools:</strong> shell, file delete, credential read, payment, browser control.</li>
+            <li><strong>Secret leakage:</strong> keys and tokens echoed into arguments, logs, and reports.</li>
+            <li><strong>No accountability:</strong> calls with no record of who approved what, and when.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Honest limits</h3>
+          <ul class="checklist">
+            <li>Heuristics flag patterns; they cannot prove a tool is safe or malicious.</li>
+            <li>Aegis gates calls it can see. A server that acts outside the protocol is out of scope.</li>
+            <li>Pinning detects change; it does not tell you whether the new version is good.</li>
+            <li>Run the dashboard on localhost or behind your own auth. Set an admin password before exposing it.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Keyboard &amp; access</h3>
+          <ul class="checklist">
+            <li>Number keys <code>1</code>–<code>8</code> switch screens when you are not typing.</li>
+            <li>The admin key field is only needed when the server was started with a password; it is kept in memory for this tab only.</li>
+            <li>Everything on this page is served locally — no CDN, no fonts, no tracking.</li>
+          </ul>
+          <p class="muted small">Full documentation ships in the repository under <code>docs/</code>: research, architecture, user guide, policy, API, deployment, and FAQ.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer muted small">Aegis MCP · local security gateway for MCP servers · English UI · no external assets</footer>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="demo-api.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

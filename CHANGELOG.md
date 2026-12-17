@@ -2,6 +2,15 @@
 
 All notable changes to Aegis MCP are documented here. Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Fixed
+- Dashboard assets used absolute paths (`/styles.css`, `/app.js`), which break under any subpath; they are relative now.
+
+### Added
+- Static live demo on GitHub Pages: the dashboard runs in-browser with seeded data (decide approvals, scan configs, score tools, pin and rug-pull check, policies, audit verify, report downloads) via `public/demo-api.js`, synced to `docs/` with `npm run sync-demo` and guarded by lint.
+- Logo, banner, and social preview assets; Open Graph tags on the dashboard.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
